@@ -31,7 +31,7 @@ Everything below follows Kian's hosting brief.
 
 ### Installing (and updating)
 
-From a login on the VM (`ssh tanks.exe.xyz`, user `exedev`, which has sudo):
+From a login on the VM (`ssh exedev@tank.kian.club`; user `exedev` has sudo):
 
     git clone https://github.com/Medessec/tank-lobby.git ~/tank-lobby     # first time
     cd ~/tank-lobby && git pull                                        # later times
