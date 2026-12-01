@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# the join code lives on the server in /etc/tank-lobby/env, never here
+env
+*.env
