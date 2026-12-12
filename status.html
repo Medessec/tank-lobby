@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tank Starter · Lobby status</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#121915;color:#eef2e9;font:17px/1.5 system-ui;display:grid;place-items:center;min-height:100svh;padding:24px}
+main{width:min(100%,680px);min-width:0}
+header,footer,section{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,footer{font:600 13px/1.5 Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;color:#abb9ad;flex-wrap:wrap}
+#state{color:#ffcc79}#state.live{color:#b9ed86}
+#state:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:currentColor;margin-right:9px}
+h1{font-size:clamp(40px,10vw,76px);letter-spacing:-.06em;line-height:1;margin:28px 0}
+section{background:#202b24;border:1px solid #39493c;padding:28px 6%;border-radius:12px}
+section div{flex:1;color:#ccdacd}section div+div{border-left:1px solid #445649;padding-left:8%}
+b{display:block;font:700 52px/1.2 Consolas,monospace;color:#b9ed86}
+p{margin:26px 0;color:#ccdacd}footer{padding-top:16px;border-top:1px solid #39493c;font-size:12px}
+h2{font-size:21px;margin:28px 0 10px}
+article,.empty{border:1px solid #39493c;border-radius:12px;padding:20px;margin:10px 0}
+.empty{color:#abb9ad;border-style:dashed}
+.row,.roster{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center}
+.row{justify-content:space-between}
+h3{font-size:19px;margin:0;overflow-wrap:anywhere}
+.phase{color:#ffcc79;font:600 13px Consolas,monospace;text-transform:uppercase}
+.playing{color:#b9ed86}
+.details{color:#ccdacd;margin:4px 0 14px;font-size:15px}
+.roster{list-style:none;margin:0;padding:0;gap:7px}
+li{padding:4px 10px;background:#26332b;border-radius:6px;font-size:15px;overflow-wrap:anywhere}
+li:first-child{color:#b9ed86}
+@media(max-width:460px){body{padding:16px;font-size:16px}section{padding:18px 5%;font-size:14px}section div+div{padding-left:5%}b{font-size:38px}article{padding:16px}}
+</style>
+<main>
+<header><span>Multiplayer lobby</span><span id="state" role="status">Checking</span></header>
+<h1>Tank Starter</h1>
+<section aria-label="Current activity">
+<div><b id="games">–</b>Hosted games</div>
+<div><b id="people">–</b>People connected</div>
+</section>
+<h2>Live rooms</h2>
+<div id="rooms"></div>
+<p>Playing with friends? Enter your join code in <strong>Settings</strong>, then open <strong>Multiplayer</strong> to host or join a game.</p>
+<footer><span id="time">Waiting for server</span><span>Refreshes every 15s</span></footer>
+<noscript>Enable JavaScript to see the current lobby status.</noscript>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const maps = new Map([
+  ['tdm', 'Twin Depots · Team battle'],
+  ['race', 'Ring Hill · Race'],
+  ['soccer', 'Soccer Field · Soccer'],
+  ['rum', 'Ring Hill · Rum Runner']
+]);
+function element(tag, text, className = '') {
+  const node = document.createElement(tag);
+  node.className = className;
+  node.textContent = text;
+  return node;
+}
+function roomCard(room) {
+  const card = document.createElement('article');
+  const row = element('div', '', 'row');
+  const phase = room.state === 'playing' ? 'In match' : room.state === 'lobby' ? 'In lobby' : 'Connected';
+  row.append(element('h3', room.host + '’s room'),
+             element('span', phase, room.state === 'playing' ? 'phase playing' : 'phase'));
+  const total = room.guests.length + 1;
+  let details = (maps.get(room.map) || 'Custom map') + ' · ' + total + ' connected';
+  if (room.observers) details += ' (' + room.observers + ' watching)';
+  const roster = element('ul', '', 'roster');
+  roster.append(element('li', room.host + ' · Host'));
+  for (const name of room.guests) roster.append(element('li', name));
+  card.append(row, element('div', details, 'details'), roster);
+  return card;
+}
+async function refresh() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 6000);
+  try {
+    const response = await fetch('/tanks/status', {cache:'no-store', signal:controller.signal});
+    const data = await response.json();
+    if (!response.ok || !data.ok || !Array.isArray(data.rooms)) throw Error();
+    const cards = data.rooms.map(roomCard);
+    if (!cards.length) cards.push(element('div', 'No rooms open right now.', 'empty'));
+    byId('rooms').replaceChildren(...cards);
+    byId('games').textContent = data.rooms.length;
+    byId('people').textContent = data.rooms.reduce((n, room) => n + 1 + room.guests.length, 0);
+    byId('state').textContent = 'Online';
+    byId('state').className = 'live';
+  } catch {
+    byId('rooms').replaceChildren(element('div', 'Could not load rooms. Retrying automatically.', 'empty'));
+    byId('games').textContent = byId('people').textContent = '–';
+    byId('state').textContent = 'Unavailable';
+    byId('state').className = '';
+  } finally {
+    clearTimeout(timeout);
+    byId('time').textContent = 'Checked ' + new Date().toLocaleTimeString();
+    setTimeout(refresh, 15000);
+  }
+}
+refresh();
+</script>
+</html>

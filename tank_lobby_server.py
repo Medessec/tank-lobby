@@ -15,8 +15,8 @@ and WebSockets, which a TLS-terminating proxy such as exe.dev's passes through.
                  messages between them. The host's game stays the authority, exactly as on a LAN.
 
 Friends only: set a JOIN CODE (environment variable TANKS_JOIN_CODE, normally from the systemd
-EnvironmentFile) and nothing but the status line and /healthz answers without it. Players put the same
-code in the game's Settings.
+EnvironmentFile). Players put the same code in the game's Settings. The public status line and
+/healthz need no code. --public-rooms also publishes game tags and room details through /status.
 
 It needs Python 3.8 or newer and nothing else, keeps nothing on disk, and logs no names or addresses.
 
@@ -25,6 +25,7 @@ It needs Python 3.8 or newer and nothing else, keeps nothing on disk, and logs n
 Paths (each also works under /tanks/, which is where the game looks):
     GET  /healthz           200 while the server is running (for the host's monitoring)
     GET  /                  a line of status
+    GET  /status            public room summary (only with --public-rooms)
     GET  /games             the list of games                     (join code needed)
     POST /tag               claim, keep or change a tag           (join code needed)
     POST /release           give a tag up
@@ -50,6 +51,9 @@ VERSION = 2
 PREFIX = "/tanks"
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _\-\.]{1,15}$")     # 2 to 16 characters
 TAG_SECONDS = 90.0            # a tag nobody has checked in for is free again after this
+PUBLIC_MAPS = {"tdm", "race", "soccer", "rum"}
+PUBLIC_STATES = {"lobby", "playing"}
+IP_LIKE = re.compile(r"\d{1,3}(?:\.\d{1,3}){3}")
 MAX_TAGS = 2000
 MAX_GAMES = 100
 MAX_IN_GAME = 24              # connections in one game, the host included
@@ -176,6 +180,26 @@ class Server:
             return True
         return hmac.compare_digest(str(given or "").strip().encode(), self.code.encode())
 
+    def public_name(self, tag):
+        # Even a valid game tag could contain an address or a pasted join code.
+        name = tag.tag
+        if (not TAG_PATTERN.fullmatch(name) or IP_LIKE.search(name.replace(" ", ""))
+                or (self.code and self.code.casefold() in name.casefold())):
+            return "Anonymous"
+        return name
+
+    def public_room(self, game):
+        # Build a separate allowlist. The authenticated listing contains a join ID
+        # and host-supplied strings, neither of which belongs in the public feed.
+        info = game.info
+        return {
+            "host": self.public_name(game.host.tag),
+            "guests": [self.public_name(c.tag) for c in game.clients.values()],
+            "map": info["map"] if info["map"] in PUBLIC_MAPS else "unknown",
+            "state": info["state"] if info["state"] in PUBLIC_STATES else "unknown",
+            "observers": min(info["observers"], 1 + len(game.clients)),
+        }
+
     def too_many(self, address):
         now = time.monotonic()
         q = self.asked.setdefault(address, collections.deque())
@@ -285,6 +309,9 @@ class Server:
                 return
             if method == "OPTIONS":
                 return await self.reply(writer, 204, None)
+            if method == "GET" and path == "/status" and self.args.public_rooms:
+                rooms = [self.public_room(g) for g in self.games.values()]
+                return await self.reply(writer, 200, {"ok": True, "rooms": rooms})
             if path == "/" or path == "/hello":
                 self.expire()
                 players = sum(1 + len(g.clients) for g in self.games.values())
@@ -546,6 +573,7 @@ def main():
     p.add_argument("--bind", default="0.0.0.0", help="address to listen on")
     p.add_argument("--trust-proxy", action="store_true", help="take players' addresses from X-Forwarded-For (only behind a proxy you trust, e.g. exe.dev's)")
     p.add_argument("--quiet", action="store_true")
+    p.add_argument("--public-rooms", action="store_true", help="publish connected game tags and room details at /status")
     args = p.parse_args()
     # (Under systemd the journal adds its own timestamps.)
     stamp = "" if os.environ.get("INVOCATION_ID") else "%(asctime)s "

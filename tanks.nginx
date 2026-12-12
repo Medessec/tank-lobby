@@ -1,0 +1,35 @@
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 421;
+}
+server {
+    listen 80;
+    listen [::]:80;
+    server_name tanks.exe.xyz tank.kian.club;
+    absolute_redirect off;
+    root /var/www/tanks;
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; connect-src 'self'; script-src 'sha256-CaOa/XknkHkxiWLx/HfaQI6222o/g5Iv9BYIAlZTKyQ='; style-src 'sha256-3g7Wrn/RmRgZNQKrsDxPZBEiv5SAIyKWvfs8Vlt+4CU='" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    location ~ ^/(healthz$|tanks(/|$)) {
+        access_log off;
+        proxy_pass http://127.0.0.1:24547;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection $tank_connection;
+        proxy_set_header X-Forwarded-For $http_x_forwarded_for;
+        proxy_read_timeout 100s;
+        proxy_buffering off;
+    }
+    location = / { access_log off; try_files /status.html =404; default_type text/html; }
+    location / { return 404; }
+}
+
+map $http_upgrade $tank_connection {
+    default upgrade;
+    '' close;
+}

@@ -11,8 +11,14 @@ play over the internet where the only way in is HTTPS:
   messages between them. The host's game stays the authority, exactly as on a LAN. (Option 1 of the
   three in Kian's brief: the lightest on the machine.)
 
-It is **friends only**: nothing but `/healthz` and a one-line status answers without the **join code**,
-which players put in the game's Settings. It stores nothing on disk.
+Players need a **join code** in Settings to claim a tag, list joinable games or play.
+Health and aggregate status are public. The optional `--public-rooms` flag also
+publishes connected game tags, map, phase and observer counts at `/tanks/status`.
+The relay keeps all player data in memory.
+
+For the live nginx deployment on tanks, see [DEPLOYMENT.md](DEPLOYMENT.md).
+It uses port 80 with a loopback relay and enables the public room page.
+The instructions below describe the standalone installation.
 
 ## On the "tanks" VM (exe.dev)
 
@@ -66,7 +72,7 @@ Everything from the network is treated as hostile:
 
 | | |
 |---|---|
-| Without the join code | only `/healthz` and the status line answer; tags, the game list and the relay refuse |
+| Without the join code | Health, aggregate status and the optional public room feed are available. Tag claims, the joinable game list and the relay require the code. |
 | Plain requests from one address | 150 a minute, then 429 (`/healthz` is never limited) |
 | Connections from one address | 40 at once |
 | Tags | 2,000 in all, 12 per address, 2 to 16 characters from a fixed set; free again 90 s after their game stops renewing them |
@@ -93,6 +99,7 @@ Each works with or without `/tanks` in front; the game uses `/tanks`.
 
     GET  /healthz        200 {"ok":true}
     GET  /               status: version, whether a code is needed, how many games
+    GET  /status         public room summaries when --public-rooms is enabled
     GET  /games          the list of games                          header X-Join-Code
     POST /tag            {"tag", "token"} -> {"ok", "tag", "token"} or {"ok": false, "reason": "taken" | "invalid" | "full" | "code"}
     POST /release        {"token"}
