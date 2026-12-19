@@ -35,6 +35,13 @@ class PublicRooms(unittest.TestCase):
         ]}))
         self.assertEqual(asyncio.run(self.get("games"))[1], {"ok": False, "reason": "code"})
 
+    def test_game_list_carries_build(self):
+        self.server.note_info(self.game, {"v": 32, "build": 44})
+        self.assertEqual((self.game.listing()["v"], self.game.listing()["build"]), (32, 44))
+        self.server.note_info(self.game, {"build": "44; rm -rf"})
+        self.assertEqual(self.game.listing()["build"], 44)
+        self.assertNotIn("build", self.server.public_room(self.game))
+
     def test_sensitive_strings(self):
         self.game.host.tag.tag = "192.0.2.1"
         self.game.clients[4321].tag.tag = "test-code"
