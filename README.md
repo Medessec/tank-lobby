@@ -11,14 +11,17 @@ play over the internet where the only way in is HTTPS:
   messages between them. The host's game stays the authority, exactly as on a LAN. (Option 1 of the
   three in Kian's brief: the lightest on the machine.)
 
-Players need a **join code** in Settings to claim a tag, list joinable games or play.
+**The live lobby at https://tank.kian.club is open to everyone.** Leave the join
+code blank, open Multiplayer, enter a public Game Tag and press Set.
+On private installations players need a **join code** in Settings to claim a tag,
+list joinable games or play.
 Health and aggregate status are public. The optional `--public-rooms` flag also
 publishes connected game tags, map, phase and observer counts at `/tanks/status`.
 The relay keeps all player data in memory.
 
 For the live nginx deployment on tanks, see [DEPLOYMENT.md](DEPLOYMENT.md).
 It uses port 80 with a loopback relay and enables the public room page.
-The instructions below describe the standalone installation.
+The instructions below describe the standalone private installation.
 
 ## On the "tanks" VM (exe.dev)
 
@@ -72,7 +75,7 @@ Everything from the network is treated as hostile:
 
 | | |
 |---|---|
-| Without the join code | Health, aggregate status and the optional public room feed are available. Tag claims, the joinable game list and the relay require the code. |
+| Private installations | Health, aggregate status and the optional public room feed are available. Tag claims, the joinable game list and the relay require the code. |
 | Plain requests from one address | 150 a minute, then 429 (`/healthz` is never limited) |
 | Connections from one address | 40 at once |
 | Tags | 2,000 in all, 12 per address, 2 to 16 characters from a fixed set; free again 90 s after their game stops renewing them |
@@ -96,6 +99,7 @@ Players then put `http://THAT-MACHINE:24547` (or `:8080`) in the game's Settings
 ## The paths
 
 Each works with or without `/tanks` in front; the game uses `/tanks`.
+Join codes in the requests below are only required in private mode.
 
     GET  /healthz        200 {"ok":true}
     GET  /               status: version, whether a code is needed, how many games

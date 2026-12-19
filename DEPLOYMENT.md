@@ -2,14 +2,33 @@
 
 The VM uses nginx on port 80 for both hostnames. Keep the exe.dev port at 80.
 The local systemd override in `loopback.conf` lives at
-`/etc/systemd/system/tank-lobby.service.d/local.conf`. It requires a nonempty
-join code and binds the Python service to 127.0.0.1 on port 24547.
-The override also enables `--public-rooms`. The VM has a copy of the source
-in ~/tank-lobby, based on 29da841 plus the public rooms update. It has no
-Git metadata. Keep the updated Python file and override together. Older
-versions of the server cannot start with this flag. Use Unix line endings
-when uploading sources. Before running sudo bash install.sh, check that the
-game count at /tanks/ is zero because restarting disconnects active players.
+`/etc/systemd/system/tank-lobby.service.d/local.conf`. On its own it requires a
+nonempty join code and binds the Python service to 127.0.0.1 on port 24547.
+It also enables `--public-rooms` for the website. That flag controls visibility only.
+
+The live VM also loads `public-play.conf` from the same drop-in directory,
+after local.conf. This explicitly disables the code requirement for tag claims,
+game browsing, hosting and joining. It leaves the private code file on disk
+and excludes it from the service environment. Everyone can join any open room.
+
+To restore private play, check /etc/tank-lobby/env for a nonempty code,
+update the homepage instructions and run `sudo ./install.sh --private`.
+To reopen, run `sudo ./install.sh --public`. Verify the code flag at /tanks/ and
+test /tanks/games without credentials. Private mode returns a code error in
+the JSON body even though HTTP reports 200.
+
+The VM runs from a git checkout of this repo in ~/tank-lobby (it used to be a
+hand-copied tarball; that copy is kept in ~/old-tarball-install). To update:
+
+    cd ~/tank-lobby && git pull && sudo ./install.sh
+
+`install.sh` installs everything above from the checkout: the server,
+the unit, local.conf (from loopback.conf), public-play.conf if it is already
+installed, status.html and tanks.nginx (after `nginx -t`). It copies only what
+changed and restarts the service only when the server, unit or drop-ins
+changed. It refuses to restart while games are running unless given
+`--force`. `--private` removes public-play.conf; `--public` installs it.
+Do not edit the installed copies; edit the repo and run install.sh again.
 
 `tanks.nginx` mirrors /etc/nginx/sites-available/tanks. It proxies /healthz
 and /tanks to the service and serves `/var/www/tanks/status.html` at /.
