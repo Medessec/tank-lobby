@@ -47,11 +47,11 @@ import socket
 import struct
 import time
 
-VERSION = 3
+VERSION = 4
 PREFIX = "/tanks"
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _\-\.]{1,15}$")     # 2 to 16 characters
 TAG_SECONDS = 90.0            # a tag nobody has checked in for is free again after this
-PUBLIC_MAPS = {"tdm", "race", "soccer", "rum"}
+PUBLIC_MAPS = {"tdm", "race", "soccer", "rum", "test_tdm", "test_hill", "test_soccer", "test_range"}
 PUBLIC_STATES = {"lobby", "playing"}
 IP_LIKE = re.compile(r"\d{1,3}(?:\.\d{1,3}){3}")
 MAX_TAGS = 2000

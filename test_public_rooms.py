@@ -2,8 +2,9 @@
 import asyncio
 import json
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
-from tank_lobby_server import Game, Server, Tag
+from tank_lobby_server import PUBLIC_MAPS, Game, Server, Tag
 
 
 class PublicRooms(unittest.TestCase):
@@ -50,6 +51,13 @@ class PublicRooms(unittest.TestCase):
             "host": "Anonymous", "guests": ["Anonymous"], "map": "unknown",
             "state": "unknown", "observers": 2
         })
+
+    def test_every_public_map_has_a_name_on_the_page(self):
+        page = (Path(__file__).resolve().parent / "status.html").read_text(encoding="utf-8")
+        for name in PUBLIC_MAPS:
+            self.assertIn("['%s', '" % name, page)
+            self.server.note_info(self.game, {"map": name})
+            self.assertEqual(self.server.public_room(self.game)["map"], name)
 
     def test_empty_and_opt_in(self):
         self.server.games.clear()

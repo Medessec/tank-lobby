@@ -1,5 +1,8 @@
 # Changes
 
+## 4 (game Build 50)
+- The public room page knows the game's new Test mode (four maps). Before this it showed such a room as "Custom map". Nothing else changes: games of Build 50 can be hosted and joined through version 3 too.
+
 ## 3 (game Build 44)
 - The game list carries each game's build number (`build`), so players can see which build a game needs.
 - Public room page (`--public-rooms`, `/tanks/status`) and the nginx setup for tank.kian.club; open play (`public-play.conf`).
