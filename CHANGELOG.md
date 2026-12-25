@@ -1,5 +1,8 @@
 # Changes
 
+## 5 (game Build 54)
+- The public room page knows the game's new Survival mode ("The Hollow"). Before this it showed such a room as "Custom map". Nothing else changes: games of Build 54 can be hosted and joined through versions 3 and 4 too.
+
 ## 4 (game Build 50)
 - The public room page knows the game's new Test mode (four maps). Before this it showed such a room as "Custom map". Nothing else changes: games of Build 50 can be hosted and joined through version 3 too.
 
