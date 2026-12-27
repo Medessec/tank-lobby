@@ -1,5 +1,8 @@
 # Changes
 
+## Still 6 (game Builds 58 to 60)
+- Nothing to install. Builds 58, 59 and 60 speak the same version, so their games can be joined by one another, through lobby versions 3 to 6.
+
 ## 6 (game Build 57)
 - The public room page knows Test mode on the Hollow. Before this it showed such a room as "Custom map". Nothing else changes: games of Build 57 can be hosted and joined through versions 3 to 5 too.
 
