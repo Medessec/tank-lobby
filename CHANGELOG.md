@@ -1,5 +1,8 @@
 # Changes
 
+## 7 (game Build 61)
+- The public room page knows the game's new Checkpoint Theft mode. Before this it showed such a room as "Custom map". Nothing else changes: games of Build 61 can be hosted and joined through versions 3 to 6 too. (The page's script changed, so `tanks.nginx` has a new hash: `install.sh` puts both in place.)
+
 ## Still 6 (game Builds 58 to 60)
 - Nothing to install. Builds 58, 59 and 60 speak the same version, so their games can be joined by one another, through lobby versions 3 to 6.
 
