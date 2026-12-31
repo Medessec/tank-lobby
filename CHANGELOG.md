@@ -1,5 +1,8 @@
 # Changes
 
+## 8 (game Build 69)
+- The public room page knows the game's one Test mode ("CEF-HQ"; since Build 68 there is no choice of maps for it any more), and says "Night" when a room plays at night. Before this it showed a Test room as "Custom map". Nothing else changes: games of Build 69 can be hosted and joined through versions 3 to 7 too. (The page's script changed, so `tanks.nginx` has a new hash: `install.sh` puts both in place.)
+
 ## 7 (game Build 61)
 - The public room page knows the game's new Checkpoint Theft mode. Before this it showed such a room as "Custom map". Nothing else changes: games of Build 61 can be hosted and joined through versions 3 to 6 too. (The page's script changed, so `tanks.nginx` has a new hash: `install.sh` puts both in place.)
 

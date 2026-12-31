@@ -32,7 +32,7 @@ class PublicRooms(unittest.TestCase):
     def test_public_fields_only(self):
         self.game.info["extra"] = "private"
         self.assertEqual(asyncio.run(self.get("status")), (200, {"ok": True, "rooms": [
-            {"host": "Alice", "guests": ["Bob"], "map": "race", "state": "playing", "observers": 1}
+            {"host": "Alice", "guests": ["Bob"], "map": "race", "night": False, "state": "playing", "observers": 1}
         ]}))
         self.assertEqual(asyncio.run(self.get("games"))[1], {"ok": False, "reason": "code"})
 
@@ -43,12 +43,19 @@ class PublicRooms(unittest.TestCase):
         self.assertEqual(self.game.listing()["build"], 44)
         self.assertNotIn("build", self.server.public_room(self.game))
 
+    def test_night_is_yes_or_no(self):
+        self.server.note_info(self.game, {"map": "test", "night": True})
+        self.assertIs(self.server.public_room(self.game)["night"], True)
+        self.assertIs(self.game.listing()["night"], True)
+        self.server.note_info(self.game, {"night": "192.0.2.1"})
+        self.assertIs(self.server.public_room(self.game)["night"], True)
+
     def test_sensitive_strings(self):
         self.game.host.tag.tag = "192.0.2.1"
         self.game.clients[4321].tag.tag = "test-code"
         self.server.note_info(self.game, {"map": "secret", "state": "192.0.2.1", "observers": 999})
         self.assertEqual(self.server.public_room(self.game), {
-            "host": "Anonymous", "guests": ["Anonymous"], "map": "unknown",
+            "host": "Anonymous", "guests": ["Anonymous"], "map": "unknown", "night": False,
             "state": "unknown", "observers": 2
         })
 

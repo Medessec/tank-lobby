@@ -13,7 +13,7 @@ server {
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options DENY always;
     add_header Referrer-Policy no-referrer always;
-    add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; connect-src 'self'; script-src 'sha256-/Gob3cXFEiWrlC+mp+4SoxBTydws4PPIpJkr2Tp0ibw='; style-src 'sha256-3g7Wrn/RmRgZNQKrsDxPZBEiv5SAIyKWvfs8Vlt+4CU='" always;
+    add_header Content-Security-Policy "default-src 'none'; frame-ancestors 'none'; connect-src 'self'; script-src 'sha256-lWDA7ujt+BYF+P5eqKwKRV2S3wdeoJBdJ2D8akstb8U='; style-src 'sha256-3g7Wrn/RmRgZNQKrsDxPZBEiv5SAIyKWvfs8Vlt+4CU='" always;
     add_header Strict-Transport-Security "max-age=31536000" always;
     location ~ ^/(healthz$|tanks(/|$)) {
         access_log off;
