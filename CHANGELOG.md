@@ -1,5 +1,8 @@
 # Changes
 
+## 9 (game Build 79)
+- The public room page and the game list say "Rain" when a room plays in the rain (the game has had weather since Build 71). Nothing else changes, and nothing needs installing to play: games of Build 79, like those of Builds 70 to 78, can be hosted and joined through versions 3 to 8 too, each build with its own kind. Build 79 sends a few more small messages while vehicles push each other (at most 30 a second) and one a second to compare clocks: well within the limits. (The page's script changed, so `tanks.nginx` has a new hash: `install.sh` puts both in place.)
+
 ## 8 (game Build 69)
 - The public room page knows the game's one Test mode ("CEF-HQ"; since Build 68 there is no choice of maps for it any more), and says "Night" when a room plays at night. Before this it showed a Test room as "Custom map". Nothing else changes: games of Build 69 can be hosted and joined through versions 3 to 7 too. (The page's script changed, so `tanks.nginx` has a new hash: `install.sh` puts both in place.)
 

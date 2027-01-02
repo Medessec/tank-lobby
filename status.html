@@ -73,7 +73,7 @@ function roomCard(room) {
   row.append(element('h3', room.host + '’s room'),
              element('span', phase, room.state === 'playing' ? 'phase playing' : 'phase'));
   const total = room.guests.length + 1;
-  let details = (maps.get(room.map) || 'Custom map') + (room.night ? ' · Night' : '') + ' · ' + total + ' connected';
+  let details = (maps.get(room.map) || 'Custom map') + (room.night ? ' · Night' : '') + (room.rain ? ' · Rain' : '') + ' · ' + total + ' connected';
   if (room.observers) details += ' (' + room.observers + ' watching)';
   const roster = element('ul', '', 'roster');
   roster.append(element('li', room.host + ' · Host'));

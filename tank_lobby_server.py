@@ -47,7 +47,7 @@ import socket
 import struct
 import time
 
-VERSION = 8
+VERSION = 9
 PREFIX = "/tanks"
 TAG_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _\-\.]{1,15}$")     # 2 to 16 characters
 TAG_SECONDS = 90.0            # a tag nobody has checked in for is free again after this
@@ -89,7 +89,7 @@ class Game:
         self.id = gid
         self.host = host
         self.clients = {}         # peer id -> Conn
-        self.info = {"map": "", "night": False, "players": 1, "observers": 0, "slots": 20, "state": "lobby", "v": 0, "build": 0}
+        self.info = {"map": "", "night": False, "rain": False, "players": 1, "observers": 0, "slots": 20, "state": "lobby", "v": 0, "build": 0}
         self.started = time.time()
 
     def listing(self):
@@ -197,6 +197,7 @@ class Server:
             "guests": [self.public_name(c.tag) for c in game.clients.values()],
             "map": info["map"] if info["map"] in PUBLIC_MAPS else "unknown",
             "night": info["night"],
+            "rain": info["rain"],
             "state": info["state"] if info["state"] in PUBLIC_STATES else "unknown",
             "observers": min(info["observers"], 1 + len(game.clients)),
         }
@@ -509,8 +510,9 @@ class Server:
         for key, kind, limit in (("map", str, 24), ("state", str, 24)):
             if isinstance(info.get(key), kind):
                 game.info[key] = info[key][:limit]
-        if isinstance(info.get("night"), bool):
-            game.info["night"] = info["night"]
+        for key in ("night", "rain"):
+            if isinstance(info.get(key), bool):
+                game.info[key] = info[key]
         for key in ("players", "observers", "slots", "v", "build"):
             if isinstance(info.get(key), (int, float)):
                 game.info[key] = max(0, min(int(info[key]), 9999))
